@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Payment Tracker</title>
+<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="container">
+
+  <header class="page-header">
+    <p class="page-eyebrow">Student Payment Tracker</p>
+    <h1 class="page-title">Payment Dashboard</h1>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('payments')">Payments</button>
+    <button class="tab-btn" onclick="switchTab('students')">Students</button>
+    <button class="tab-btn" onclick="switchTab('departments')">Departments</button>
+    <button class="tab-btn" onclick="switchTab('analytics')">Analytics</button>
+  </div>
+
+  <!-- PAYMENTS TAB -->
+  <div id="tab-payments" class="tab-content active">
+    <div class="columns">
+      <div class="left-column">
+        <!-- Add / Edit Payment -->
+        <div class="card left-card">
+    <h2>Add Payment</h2>
+
+    <form id="paymentForm">
+    <input type="hidden" id="paymentId">
+
+    <div class="form-row">
+      <input id="studentId" type="text" placeholder="Type Student ID or Name" list="studentOptions" required autocomplete="off">
+      <datalist id="studentOptions"></datalist>
+      <input id="name" type="text" placeholder="Student Name" readonly>
+      <input id="department" type="text" placeholder="Type Department" list="departmentOptions" required autocomplete="off">
+      <datalist id="departmentOptions"></datalist>
+      <input id="year" type="text" placeholder="Year">
+      <input id="amount" type="number" placeholder="Amount" required>
+      <input id="type" type="text" placeholder="Type (Tuition / Misc)" required>
+      <input id="date" type="date">
+
+      <button type="submit" class="btn-primary">Save</button>
+    </div>
+    </form>
+  </div>
+
+        <!-- Search -->
+        <div class="card left-card">
+          <h2>Search</h2>
+          <div class="form-row">
+            <input id="searchId" type="text" placeholder="Student ID">
+            <button class="btn-search" onclick="searchPayment()">Search</button>
+          </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="card left-card">
+          <h2>Dashboard</h2>
+          <div class="stats-grid">
+            <div class="stat-card stat-main">
+              <span class="stat-label">Total Collected</span>
+              <span id="totalAmount" class="stat-value">₱0</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Transactions</span>
+              <span id="totalCount" class="stat-value stat-value--sm">0</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Latest Payment</span>
+              <span id="latestDate" class="stat-value stat-value--sm">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="right-column">
+        <!-- Payments -->
+        <div class="card right-card">
+          <h2>Payments</h2>
+          <div class="list-header">
+            <span>Student ID</span>
+            <span>Amount</span>
+            <span>Type</span>
+            <span></span>
+          </div>
+          <ul id="paymentList" class="payment-list"></ul>
+          <button class="btn-download" onclick="downloadBackup()">↓ Download Backup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <!-- STUDENTS TAB -->
+    <div id="tab-students" class="tab-content">
+      <div class="columns">
+        <div class="left-column">
+          <div class="card left-card">
+            <h2>Add Student</h2>
+            <form id="studentForm">
+              <input type="hidden" id="studentFormId">
+              <div class="form-row">
+                <input id="studentFormStudentId" type="text" placeholder="Student ID" required>
+                <input id="studentFormName" type="text" placeholder="Name" required>
+                <input id="studentFormEmail" type="email" placeholder="Email">
+                <input id="studentFormEnrollmentYear" type="text" placeholder="Year Level">
+                <button type="submit" class="btn-primary">Add Student</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div class="right-column">
+          <div class="card right-card">
+            <h2>Students List</h2>
+            <div class="list-header student-list-header">
+              <span>Student ID</span>
+              <span>Name</span>
+              <span>Email</span>
+              <span>Year Level</span>
+              <span></span>
+            </div>
+            <ul id="studentList" class="student-list"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEPARTMENTS TAB -->
+    <div id="tab-departments" class="tab-content">
+      <div class="columns">
+        <div class="left-column">
+          <div class="card left-card">
+            <h2>Add Department</h2>
+            <form id="departmentForm">
+              <input type="hidden" id="departmentFormId">
+              <div class="form-row">
+                <input id="departmentFormName" type="text" placeholder="Department Name" required>
+                <input id="departmentFormFaculty" type="text" placeholder="College">
+                <button type="submit" class="btn-primary">Add Department</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div class="right-column">
+          <div class="card right-card">
+            <h2>Department List</h2>
+            <ul id="departmentList" class="payment-list"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYTICS TAB -->
+    <div id="tab-analytics" class="tab-content">
+      <div class="columns">
+        <div class="left-column">
+          <div class="card left-card">
+            <h2>Analytics Dashboard</h2>
+            <div id="analyticsSummary" class="stats-grid"></div>
+          </div>
+        </div>
+        <div class="right-column">
+          <div class="card right-card">
+            <h2>By Department</h2>
+            <div id="analyticsPaymentType" class="stats-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MONTHLY TRENDS (FULL WIDTH) -->
+      <div class="full-width-section">
+        <div class="card right-card">
+          <h2>Monthly Trends</h2>
+          <div id="analyticsMonthly" class="stats-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /container -->
+
+<!-- ══ Receipt Overlay Modal ══════════════════════════════════ -->
+<div class="overlay" id="receiptOverlay" onclick="handleOverlayClick(event)">
+  <div class="receipt-modal" id="receiptModal">
+
+    <div class="modal-header">
+      <div>
+        <div class="header-eyebrow">Student Payment Tracker</div>
+        <div class="header-title">Official Receipt</div>
+      </div>
+      <button class="close-btn" onclick="closeReceipt()">✕</button>
+    </div>
+
+    <div id="receiptContent">
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Fetching record…</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+<script src="script.js"></script>
+<script>
+  /* ── Receipt Modal Logic ── */
+  function openReceipt(source) {
+    // Accept either a button element (from static rows) or a plain id string
+    let id;
+    if (typeof source === 'string') {
+      id = source;
+    } else {
+      // Walk up from button → .payment-actions → li, then grab data-id or payment-id span
+      const li = source.closest('li');
+      id = li?.dataset?.id || li?.querySelector('.payment-id')?.textContent?.trim();
+    }
+    document.getElementById('receiptOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+    loadReceipt(id);
+  }
+
+  function closeReceipt() {
+    document.getElementById('receiptOverlay').classList.remove('active');
+    document.body.style.overflow = '';
+    setTimeout(() => {
+      document.getElementById('receiptContent').innerHTML = `
+        <div class="loading-state"><div class="spinner"></div><p>Fetching record…</p></div>`;
+    }, 280);
+  }
+
+  function handleOverlayClick(e) {
+    if (e.target === document.getElementById('receiptOverlay')) closeReceipt();
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeReceipt(); });
+
+  async function loadReceipt(id) {
+    try {
+      const res = await fetch(`/api/payments/${id}`);
+      const p   = await res.json();
+
+      document.getElementById('receiptContent').innerHTML = `
+        <div class="receipt-body">
+          <div class="amount-block">
+            <div class="amount-eyebrow">Amount Paid</div>
+            <div class="amount-figure">₱${Number(p.amount).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</div>
+            <span class="amount-type-tag">${p.type || '—'}</span>
+          </div>
+
+          <div class="fields">
+            <div class="field-row">
+              <span class="field-key">Student ID</span>
+              <span class="field-val">${p.studentId || '—'}</span>
+            </div>
+            <div class="field-row">
+              <span class="field-key">Name</span>
+              <span class="field-val">${p.name || '—'}</span>
+            </div>
+            <div class="field-row">
+              <span class="field-key">Department</span>
+              <span class="field-val">${p.department || '—'}</span>
+            </div>
+            <div class="field-row">
+              <span class="field-key">Year</span>
+              <span class="field-val">${p.year || '—'}</span>
+            </div>
+            <div class="field-row">
+              <span class="field-key">Date</span>
+              <span class="field-val">${p.date || '—'}</span>
+            </div>
+            <div class="field-row">
+              <span class="field-key">Receipt ID</span>
+              <span class="field-val small">${p._id || '—'}</span>
+            </div>
+          </div>
+
+          <div class="qr-section">
+            <div id="qrcode"></div>
+            <div>
+              <div class="qr-label">Verification</div>
+              <div class="qr-sub">Scan to verify this receipt online.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="modal-btn-ghost" onclick="closeReceipt()">Close</button>
+          <button class="modal-btn-solid" onclick="window.print()">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polyline points="6 9 6 2 18 2 18 9"/>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+              <rect x="6" y="14" width="12" height="8"/>
+            </svg>
+            Print Receipt
+          </button>
+        </div>
+      `;
+
+      const verifyURL = `http://192.168.1.7:5000/receipt.html?id=${p._id}`;
+      const canvas    = document.createElement('canvas');
+      document.getElementById('qrcode').appendChild(canvas);
+      QRCode.toCanvas(canvas, verifyURL, { width: 72, margin: 1 });
+
+    } catch (err) {
+      document.getElementById('receiptContent').innerHTML = `
+        <div class="loading-state">
+          <p style="color:#b91c1c;font-family:'DM Mono',monospace;font-size:11px">Failed to load receipt.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="modal-btn-ghost" onclick="closeReceipt()">Close</button>
+        </div>`;
+    }
+  }
+</script>
+</body>
+</html>

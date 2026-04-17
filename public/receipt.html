@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Official Receipt</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --white:   #ffffff;
+    --off:     #f7f6f3;
+    --line:    #e8e6e1;
+    --muted:   #9e9b94;
+    --ink:     #1a1916;
+    --ink-mid: #4a4844;
+    --mono: 'DM Mono', monospace;
+    --serif: 'DM Serif Display', serif;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--off);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 32px 20px 48px;
+  }
+
+  /* ── Receipt card ── */
+  .receipt-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+    overflow: hidden;
+    animation: fadeUp 0.3s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Header ── */
+  .receipt-header {
+    padding: 24px 28px 20px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .header-eyebrow {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+
+  .header-title {
+    font-family: var(--serif);
+    font-size: 22px;
+    color: var(--ink);
+    line-height: 1.15;
+  }
+
+  /* ── Body ── */
+  .receipt-body { padding: 24px 28px 0; }
+
+  /* Amount block */
+  .amount-block {
+    padding: 20px 0 22px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 22px;
+  }
+
+  .amount-eyebrow {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .amount-figure {
+    font-family: var(--serif);
+    font-size: 36px;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    line-height: 1;
+  }
+
+  .amount-type-tag {
+    display: inline-block;
+    margin-top: 8px;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
+
+  /* Field rows */
+  .fields { margin-bottom: 24px; }
+
+  .field-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+    gap: 16px;
+  }
+
+  .field-row:first-child { border-top: 1px solid var(--line); }
+
+  .field-key {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .field-val {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-mid);
+    text-align: right;
+    word-break: break-all;
+  }
+
+  .field-val.small { font-size: 9px; color: var(--muted); }
+
+  /* QR section */
+  .qr-section {
+    border-top: 1px solid var(--line);
+    padding: 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  #qrcode canvas { display: block; border-radius: 2px; }
+
+  .qr-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .qr-sub {
+    font-family: var(--sans);
+    font-size: 11px;
+    color: var(--ink-mid);
+    line-height: 1.5;
+  }
+
+  /* Footer */
+  .receipt-footer {
+    padding: 16px 28px 24px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-print {
+    flex: 1;
+    padding: 11px;
+    border: none;
+    background: var(--ink);
+    border-radius: 2px;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--white);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: opacity 0.15s;
+  }
+
+  .btn-print:hover { opacity: 0.75; }
+
+  .btn-back {
+    flex: 1;
+    padding: 11px;
+    border: 1px solid var(--line);
+    background: transparent;
+    border-radius: 2px;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-mid);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .btn-back:hover { background: var(--off); }
+
+  /* Loading state */
+  .loading-state {
+    padding: 56px 28px;
+    text-align: center;
+  }
+
+  .spinner {
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--line);
+    border-top-color: var(--ink);
+    border-radius: 50%;
+    animation: spin 0.65s linear infinite;
+    margin: 0 auto 14px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-state p {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  /* Error state */
+  .error-state {
+    padding: 56px 28px;
+    text-align: center;
+  }
+
+  .error-state p {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #b91c1c;
+    margin-bottom: 16px;
+  }
+
+  /* Print styles */
+  @media print {
+    body { background: #fff; padding: 0; }
+    .receipt-card { box-shadow: none; border: none; max-width: 100%; }
+    .receipt-footer { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="receipt-card" id="receiptCard">
+  <div class="receipt-header">
+    <div class="header-eyebrow">Student Payment Tracker</div>
+    <div class="header-title">Official Receipt</div>
+  </div>
+
+  <div id="receiptContent">
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Fetching record…</p>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+<script>
+  // Auto-read ?id= from URL and load immediately
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get('id');
+
+  if (!id) {
+    document.getElementById('receiptContent').innerHTML = `
+      <div class="error-state">
+        <p>No receipt ID provided.</p>
+      </div>`;
+  } else {
+    loadReceipt(id);
+  }
+
+  async function loadReceipt(id) {
+    try {
+      const res = await fetch(`/api/payments/${id}`);
+      if (!res.ok) throw new Error('Not found');
+      const p = await res.json();
+
+      document.title = `Receipt – ${p.studentId}`;
+
+      document.getElementById('receiptContent').innerHTML = `
+        <div class="receipt-body">
+
+          <div class="amount-block">
+            <div class="amount-eyebrow">Amount Paid</div>
+            <div class="amount-figure">₱${Number(p.amount).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</div>
+            <span class="amount-type-tag">${p.type || '—'}</span>
+          </div>
+
+          <div class="fields">
+            <div class="field-row">
+              <span class="field-key">Student ID</span>
+              <span class="field-val">${p.studentId || '—'}</span>
+            </div>
+            <div class="field-row">
+              <span class="field-key">Name</span>
+              <span class="field-val">${p.name || '—'}</span>
+            </div>
+            <div class="field-row">
+              <span class="field-key">Department</span>
+              <span class="field-val">${p.department || '—'}</span>
+            </div>
+            <div class="field-row">
+              <span class="field-key">Year</span>
+              <span class="field-val">${p.year || '—'}</span>
+            </div>
+            <div class="field-row">
+              <span class="field-key">Date</span>
+              <span class="field-val">${p.date || '—'}</span>
+            </div>
+            <div class="field-row">
+              <span class="field-key">Receipt ID</span>
+              <span class="field-val small">${p._id || '—'}</span>
+            </div>
+          </div>
+
+          <div class="qr-section">
+            <div id="qrcode"></div>
+            <div>
+              <div class="qr-label">Verification</div>
+              <div class="qr-sub">Scan to verify this receipt online.</div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="receipt-footer">
+          <button class="btn-back" onclick="history.back()">← Back</button>
+          <button class="btn-print" onclick="window.print()">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polyline points="6 9 6 2 18 2 18 9"/>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+              <rect x="6" y="14" width="12" height="8"/>
+            </svg>
+            Print Receipt
+          </button>
+        </div>
+      `;
+
+      // QR points back to this same receipt URL
+      const verifyURL = `http://192.168.1.7:5000/receipt.html?id=${p._id}`;
+      const canvas = document.createElement('canvas');
+      document.getElementById('qrcode').appendChild(canvas);
+      QRCode.toCanvas(canvas, verifyURL, { width: 72, margin: 1 });
+
+    } catch (err) {
+      document.getElementById('receiptContent').innerHTML = `
+        <div class="error-state">
+          <p>Receipt not found or failed to load.</p>
+          <button class="btn-back" onclick="history.back()">← Go Back</button>
+        </div>`;
+    }
+  }
+</script>
+</body>
+</html>
